@@ -1,28 +1,28 @@
 class Solution {
-
     public int maxPalindromes(String s, int k) {
         int n = s.length();
-        boolean[][] isPalindrome = new boolean[n][n];
+        if (k == 1)
+            return n;
 
-        for (int len = 1; len <= n; ++len) {
-            for (int left = 0; left + len <= n; ++left) {
-                int right = left + len - 1;
-                isPalindrome[left][right] =
-                    s.charAt(left) == s.charAt(right) &&
-                    (len <= 2 || isPalindrome[left + 1][right - 1]);
+        int res = 0;
+
+        for (int i = 0; i <= n - k; i++) {
+            if (check(s, i, i + k - 1)) {
+                res++;
+                i += k - 1;
+            } else if (i < n - k && check(s, i, i + k)) {
+                res++;
+                i += k;
             }
         }
 
-        int[] dp = new int[n + 1];
-        for (int i = 1; i <= n; ++i) {
-            dp[i] = dp[i - 1];
-            for (int j = 0; j + k <= i; ++j) {
-                if (isPalindrome[j][i - 1]) {
-                    dp[i] = Math.max(dp[i], dp[j] + 1);
-                }
-            }
-        }
+        return res;
+    }
 
-        return dp[n];
+    boolean check(String s, int l, int r) {
+        for (; l < r; l++, r--)
+            if (s.charAt(l) != s.charAt(r))
+                return false;
+        return true;
     }
 }
