@@ -1,19 +1,13 @@
 class Solution {
 public:
-    string removeOuterParentheses(string s) {
+    string removeOuterParentheses(string& s) {
         string res;
-        stack<char> st;
-        for (auto c : s) {
-            if (c == ')') {
-                st.pop();
-            }
-            if (!st.empty()) {
-                res.push_back(c);
-            }
-            if (c == '(') {
-                st.emplace(c);
-            }
-        }
+        int lvl = 0;
+        
+        for (auto& c : s)
+            if (c & 1 ? --lvl : lvl++)
+                res += c;
+
         return res;
     }
 };
