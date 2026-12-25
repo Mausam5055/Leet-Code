@@ -1,53 +1,54 @@
 class Solution {
     public List<Integer> remainingMethods(int n, int k, int[][] invocations) {
-        // Step 1: Build the directed graph
-        List<Integer>[] graph = new ArrayList[n];
+        List<Integer>[] edges = new ArrayList[n];
         for (int i = 0; i < n; i++) {
-            graph[i] = new ArrayList<>();
+            edges[i] = new ArrayList<>();
         }
+        int[] inDegree = new int[n];
+
         for (int[] inv : invocations) {
-            graph[inv[0]].add(inv[1]);
+            edges[inv[0]].add(inv[1]);
+            inDegree[inv[1]]++;
         }
-        
-        // Step 2: Find all suspicious methods using BFS
-        boolean[] suspicious = new boolean[n];
-        Queue<Integer> queue = new LinkedList<>();
+
+        Queue<Integer> queue = new ArrayDeque<>();
         queue.offer(k);
-        suspicious[k] = true;
-        
+        boolean[] sus = new boolean[n];
+        sus[k] = true;
+
+
         while (!queue.isEmpty()) {
-            int curr = queue.poll();
-            for (int next : graph[curr]) {
-                if (!suspicious[next]) {
-                    suspicious[next] = true;
-                    queue.offer(next);
+            int u = queue.poll();
+            for (int v : edges[u]) {
+                inDegree[v]--;
+
+                if (!sus[v]) {
+                    queue.offer(v);
+                    sus[v] = true;
                 }
             }
         }
-        
-        // Step 3: Check if any non-suspicious method invokes a suspicious method
-        boolean canRemove = true;
-        for (int[] inv : invocations) {
-            if (!suspicious[inv[0]] && suspicious[inv[1]]) {
-                canRemove = false;
+
+        boolean canRemoveAll = true;
+        List<Integer> rem = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            if (sus[i] && inDegree[i] > 0) {
+                canRemoveAll = false;
                 break;
+            } else if (!sus[i]) {
+                rem.add(i);
             }
         }
-        
-        // Step 4: Formulate the result
-        List<Integer> result = new ArrayList<>();
-        if (canRemove) {
+
+        if (!canRemoveAll) {
+            List<Integer> allNodes = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
-                if (!suspicious[i]) {
-                    result.add(i);
-                }
+                allNodes.add(i);
             }
-        } else {
-            for (int i = 0; i < n; i++) {
-                result.add(i);
-            }
+            return allNodes;
         }
-        
-        return result;
+
+        return rem;
     }
 }
