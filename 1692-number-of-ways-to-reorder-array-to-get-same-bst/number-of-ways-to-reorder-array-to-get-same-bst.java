@@ -1,42 +1,30 @@
 class Solution {
-    private long mod = (long)1e9 + 7;
-    private long[][] table;
+    private static final long MOD = 1_000_000_007L;
 
     public int numOfWays(int[] nums) {
-        int m = nums.length;
-        
-        // Table of Pascal's triangle
-        table = new long[m][m];
-        for (int i = 0; i < m; ++i) {
-            table[i][0] = table[i][i] = 1;
-        }
-        for (int i = 2; i < m; i++) {
-            for (int j = 1; j < i; j++) {
-                table[i][j] = (table[i - 1][j - 1] + table[i - 1][j]) % mod;
+        int n = nums.length;
+        int[] born = new int[n + 2];  // insertion time of each value; the walls 0 and n + 1 come before everything
+        Arrays.fill(born, -1);
+        for (int i = 0; i < n; i++) born[nums[i]] = i;
+
+        long fact = 1, sizes = 1;  // n! and the product of subtree sizes, mod p
+        for (int k = 2; k <= n; k++) fact = fact * k % MOD;
+        int[] stack = new int[n + 2];  // values with increasing insertion times; stack[0] = 0 is the left wall
+        int top = 0;
+        for (int v = 1; v <= n + 1; v++) {
+            while (born[stack[top]] > born[v]) {  // v is the right wall of the value on top
+                top--;
+                sizes = sizes * (v - stack[top] - 1) % MOD;  // and the value below it is the left wall
             }
+            stack[++top] = v;
         }
-        List<Integer> arrList = Arrays.stream(nums).boxed().collect(Collectors.toList());
-        return (int)((dfs(arrList) - 1) % mod);
+        return (int) ((fact * power(sizes, MOD - 2) - 1 + MOD) % MOD);  // n! / sizes - 1
     }
 
-    private long dfs(List<Integer> nums) {
-        int m = nums.size();
-        if (m < 3) {
-            return 1;
-        }
-
-        List<Integer> leftNodes = new ArrayList<>();
-        List<Integer> rightNodes = new ArrayList<>();
-        for (int i = 1; i < m; ++i) {
-            if (nums.get(i) < nums.get(0)) {
-                leftNodes.add(nums.get(i));
-            } else {
-                rightNodes.add(nums.get(i));
-            }
-        }
-        long leftWays = dfs(leftNodes) % mod;
-        long rightWays = dfs(rightNodes) % mod;
-
-        return (((leftWays * rightWays) % mod) * table[m - 1][leftNodes.size()]) % mod;
+    private long power(long b, long e) {
+        long r = 1;
+        for (b %= MOD; e > 0; e >>= 1, b = b * b % MOD)
+            if ((e & 1) == 1) r = r * b % MOD;
+        return r;
     }
 }
